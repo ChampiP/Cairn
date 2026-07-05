@@ -21,18 +21,51 @@ rechaza la complejidad innecesaria.
 
 ## Instalación en un proyecto
 
-Copia al repo destino:
+Un solo comando, sin copiar y pegar carpetas. El instalador distingue
+**motor** (agents, workflows, templates, scripts, adaptadores — se
+actualiza) de **datos del proyecto** (profile, feature-list, specs,
+decisions, state — nunca se pisan).
 
-```
-harness/        # la fuente de verdad completa
-CLAUDE.md       # adaptador para Claude Code
-AGENTS.md       # adaptador para Codex / OpenCode / genéricos
-.claude/        # subagentes + skills + hooks (Claude Code)
-.opencode/      # subagentes + comandos (OpenCode)
-.codex/         # prompts (Codex)
+**Linux / macOS / Windows con Git Bash:**
+
+```bash
+# Desde una copia local del harness (útil mientras no esté en GitHub)
+bash install.sh --local /ruta/a/harness-sdd
+
+# Desde GitHub, sin clonar
+bash install.sh --repo tu-usuario/harness-sdd --ref main
 ```
 
-Luego, en tu herramienta: **`/sdd-adopt`** (o pide "adopta el harness en
+**Windows con PowerShell (sin Git Bash):**
+
+```powershell
+.\install.ps1 -Local C:\ruta\a\harness-sdd
+.\install.ps1 -Repo tu-usuario/harness-sdd -Ref main
+```
+
+Ambos instaladores:
+
+- Copian `harness/` (menos los datos), `CLAUDE.md`, `AGENTS.md`, `.claude/`,
+  `.opencode/`, `.codex/` al proyecto destino.
+- Si el proyecto ya tiene un `CLAUDE.md`/`AGENTS.md` propio (que no es del
+  harness), **no lo pisan**: guardan la propuesta como
+  `CLAUDE.md.harness-suggested` para fusionar a mano.
+- Crean `project-profile.md`, `feature-list.json`, `specs/`, `decisions/`,
+  `state/` solo si no existen ya.
+- Escriben `harness/VERSION` con el origen y la fecha instalados.
+
+Para traer mejoras del harness a un proyecto ya instalado, sin tocar su
+historial ni su estado (`--update` solo toca el motor):
+
+```bash
+bash install.sh --update --repo tu-usuario/harness-sdd
+```
+
+> Nota: los scripts internos (`harness/scripts/harness-*.sh`) son bash y
+> requieren Git Bash o WSL en Windows — igual que el propio `install.sh`.
+> `install.ps1` existe para poder *instalar* sin depender de eso primero.
+
+Después, en tu herramienta: **`/sdd-adopt`** (o pide "adopta el harness en
 este proyecto"). El rol `intake` inspecciona el repo y genera
 `harness/project-profile.md`. Nada se implementa antes de eso.
 
