@@ -1,0 +1,24 @@
+{
+  "project": "<sin-configurar>",
+  "commands": {
+    "test": "",
+    "build": "",
+    "lint": ""
+  },
+  "rules": {
+    "una_feature_a_la_vez": true,
+    "aprobacion_humana_obligatoria": true,
+    "estados_validos": [
+      "pending",
+      "clarifying",
+      "spec_ready",
+      "approved",
+      "in_progress",
+      "under_review",
+      "done",
+      "blocked"
+    ],
+    "spec_validos": ["full", "lite"]
+  },
+  "features": []
+}

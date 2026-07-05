@@ -1,136 +1,85 @@
-# ejemplo-harness — Notes CLI
+# Harness SDD — gobernanza y memoria para proyectos con agentes de IA
 
-Proyecto de ejemplo que demuestra los principios de **Harness Engineering**
-aplicados a un CLI minimalista de notas en Python.
+Plantilla de **Spec Driven Development multi-agente y multi-herramienta**.
+Instálala en cualquier proyecto (nuevo o existente, Python, Node u otro
+stack) para que los agentes de IA trabajen con disciplina, memoria en
+disco, aprobación humana y código simple.
 
-> El código de la aplicación es deliberadamente simple. Lo importante de
-> este repo no es **qué** hace, sino **cómo** está estructurado para que un
-> agente de IA pueda trabajar sobre él de forma autónoma y verificable.
+Combina lo mejor de tres enfoques:
 
-## Cómo está organizado el arnés
+- **betta-tech/harness-sdd** — subagentes orquestados (leader → spec_author
+  → implementer → reviewer), puerta de aprobación humana, EARS,
+  trazabilidad requirement↔test, resultados en archivos (no en chat).
+- **GitHub Spec Kit** — `constitution.md` como ley versionada, paso de
+  clarificación antes del spec, numeración `NNN-nombre`.
+- **cc-sdd (Kiro-style)** — memoria de proyecto permanente
+  (`project-profile.md`) separada de las specs.
 
-| Pilar                                  | Manifestación en este repo                                                       |
-|----------------------------------------|----------------------------------------------------------------------------------|
-| **1. El repositorio ES el sistema**    | `AGENTS.md`, `init.sh`, `feature_list.json`, `specs/`, `progress/`, `docs/`      |
-| **2. Orquestación multi-agente**       | `.claude/agents/leader.md`, `spec_author.md`, `implementer.md`, `reviewer.md`    |
-| **3. Spec Driven Development**         | `docs/specs.md`, EARS notation, puerta de aprobación humana en `spec_ready`      |
-| **4. Supervisión y mejora**            | `CHECKPOINTS.md`, hooks en `.claude/settings.json`, `tests/`                     |
+Más una filosofía propia de **código "perezoso"**: reutilizar antes de
+escribir, la solución más pequeña que pasa los tests, y un reviewer que
+rechaza la complejidad innecesaria.
 
-## Para empezar
+## Instalación en un proyecto
 
-```bash
-./init.sh
-```
-
-Si todo está verde, abre `AGENTS.md` y sigue desde ahí.
-
-## Para usar la app (humanos)
-
-```bash
-python3 -m src.cli add "comprar pan" --body "y leche"
-python3 -m src.cli list
-```
-
-## Probarlo tú mismo con Claude Code
-
-Si te descargas el repo y abres Claude Code en la raíz, ya estás dentro del
-arnés: `CLAUDE.md` fuerza al modelo a actuar como `leader` (orquesta, no
-edita código) y `docs/specs.md` impone el flujo Spec Driven Development.
-
-Receta rápida:
-
-1. `./init.sh` — debe terminar verde.
-2. Abre `feature_list.json` y deja al menos una feature con
-   `status: "pending"` y `"sdd": true`. La #7 `cli_recent` ya está así.
-3. Lanza Claude Code en la raíz del repo: `claude`.
-4. Pídele: **«implementa la siguiente feature pendiente»**.
-
-Lo que ocurre, en dos fases:
-
-**Fase 1 — Spec.** El `leader` lanza un `spec_author` que escribe
-`specs/<feature>/{requirements.md, design.md, tasks.md}` y deja la feature
-en `spec_ready`. Luego **para y te pide aprobación**.
-
-Tú lees los tres archivos en tu editor:
-
-- `requirements.md` — qué debe hacer la feature, en EARS estricto.
-- `design.md` — decisiones técnicas antes de escribir código.
-- `tasks.md` — checklist de pasos discretos a ejecutar.
-
-Cuando estés conforme, dices al chat «aprobado» (o pides cambios).
-
-**Fase 2 — Código.** El `leader` transiciona la feature a `in_progress` y
-lanza `implementer` (sigue las tasks una a una marcándolas `[x]`) y
-después `reviewer` (verifica trazabilidad `R<n>` ↔ test y todas las tasks
-completas).
-
-Dónde queda la traza de cada subagente:
-
-| Archivo                                  | Quién lo escribe   | Qué contiene                                                  |
-|------------------------------------------|--------------------|---------------------------------------------------------------|
-| `specs/<feature>/requirements.md`        | spec_author        | EARS requirements numeradas `R1`, `R2`, ...                  |
-| `specs/<feature>/design.md`              | spec_author        | Decisiones técnicas + alternativa descartada                  |
-| `specs/<feature>/tasks.md`               | spec_author        | Checklist; el implementer la va marcando `[x]`                |
-| `progress/current.md`                    | leader             | Plan vivo de la sesión                                        |
-| `progress/impl_<feature>.md`             | implementer        | Archivos tocados + mapa `R<n> → test` + output de los tests   |
-| `progress/review_<feature>.md`           | reviewer           | Checklist contra `docs/`, `specs/<feature>/` y `CHECKPOINTS.md` |
-| `feature_list.json`                      | leader/implementer | `pending` → `spec_ready` → `in_progress` → `done`             |
-| `progress/history.md`                    | leader             | Resumen append-only al cerrar la sesión                       |
-
-Abre `specs/` y `progress/` en tu editor mientras Claude trabaja: cada
-informe aparece en cuanto el subagente termina. Esa es la regla
-anti-teléfono-descompuesto en acción — el contenido no circula por chat,
-vive en disco y queda versionado.
-
-## Estructura
+Copia al repo destino:
 
 ```
-.
-├── AGENTS.md              # Mapa para agentes (divulgación progresiva)
-├── CHECKPOINTS.md         # Criterios de "estado final correcto"
-├── feature_list.json      # Alcance: una feature a la vez
-├── init.sh                # Verificación e inicialización
-├── specs/<feature>/       # Spec por feature (Kiro-style)
-│   ├── requirements.md    # EARS notation
-│   ├── design.md          # Decisiones técnicas
-│   └── tasks.md           # Checklist de implementación
-├── progress/
-│   ├── current.md         # Sesión activa (estado vivo)
-│   └── history.md         # Bitácora append-only
-├── docs/
-│   ├── architecture.md    # Qué significa "buen trabajo"
-│   ├── conventions.md     # Estilo, nombres, errores
-│   ├── specs.md           # Proceso SDD: EARS, 3 archivos, aprobación humana
-│   └── verification.md    # Cómo demostrar que funciona
-├── .claude/
-│   ├── agents/            # leader, spec_author, implementer, reviewer
-│   └── settings.json      # Hooks que automatizan la verificación
-├── src/
-│   ├── storage.py         # Persistencia atómica (JSON)
-│   ├── notes.py           # Modelo de dominio
-│   └── cli.py             # Interfaz argparse
-└── tests/
-    ├── test_storage.py
-    ├── test_notes.py
-    └── test_cli.py
+harness/        # la fuente de verdad completa
+CLAUDE.md       # adaptador para Claude Code
+AGENTS.md       # adaptador para Codex / OpenCode / genéricos
+.claude/        # subagentes + skills + hooks (Claude Code)
+.opencode/      # subagentes + comandos (OpenCode)
+.codex/         # prompts (Codex)
 ```
 
-## Aprendizajes que ilustra este proyecto
+Luego, en tu herramienta: **`/sdd-adopt`** (o pide "adopta el harness en
+este proyecto"). El rol `intake` inspecciona el repo y genera
+`harness/project-profile.md`. Nada se implementa antes de eso.
 
-- **Divulgación progresiva** en `AGENTS.md`: el agente no recibe todas las
-  reglas de golpe, recibe un mapa para buscarlas bajo demanda.
-- **Una feature a la vez** validado por `init.sh` (rechaza más de un
-  `in_progress` en `feature_list.json`).
-- **Spec Driven Development** estilo Kiro: requirements (EARS) → design →
-  tasks → code, con una puerta de aprobación humana antes de tocar código.
-- **Estado en disco**, no en chat: `specs/`, `progress/current.md` y
-  `history.md` sobreviven a reinicios y context windows reventadas.
-- **Verificación ejecutable**: `init.sh` corre los tests reales y valida
-  la presencia de specs para toda feature SDD.
-- **Trazabilidad obligatoria**: cada `R<n>` se mapea a un test concreto;
-  el reviewer rechaza si falta.
-- **Patrón Leader-Spec-Implementer-Reviewer**: el leader no implementa,
-  el spec_author no codifica, el implementer no se autoaprueba, el
-  reviewer no edita código.
-- **Anti teléfono-descompuesto**: los subagentes escriben sus resultados
-  en archivos y solo devuelven una referencia ligera.
+## Flujo de una feature
+
+```
+pending → clarifying → spec_ready → ⏸ APRUEBA EL HUMANO → approved
+        → in_progress → under_review → done
+```
+
+1. `/sdd-feature <nombre>` — el spec_author pregunta lo ambiguo (clarify) y
+   redacta requirements (EARS) + design + tasks. Para en `spec_ready`.
+2. Tú lees `harness/specs/NNN-<nombre>/` y dices **"aprobado"** (o pides cambios).
+3. `/sdd-implement` — el implementer ejecuta las tasks con tests; el
+   reviewer valida con tres lentes: **spec, calidad y simplicidad**.
+4. PASS → `done` con evidencia. FAIL → bucle de arreglos acotado.
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `/sdd-adopt` | Adopción: genera el perfil del proyecto (primera tarea) |
+| `/sdd-feature` | Nueva feature: clarify + spec, para en aprobación humana |
+| `/sdd-implement` | Implementa la feature aprobada + revisión |
+| `/sdd-review` | (Re)lanza la revisión estricta |
+| `/sdd-status` | Estado de features, sesión y consistencia |
+| `/sdd-handoff` | Cierra sesión / prepara cambio de herramienta |
+
+Disponibles como skills en Claude Code, comandos en OpenCode y prompts en
+Codex. Scripts equivalentes: `bash harness/scripts/harness-*.sh`.
+
+## Cambiar de herramienta sin perder contexto
+
+Todo el estado vive en disco. Antes de cambiar: `/sdd-handoff`. El agente
+nuevo (cualquier herramienta, cualquier fecha) lee `harness/constitution.md`
+→ `project-profile.md` → `state/current.md` → `state/handoff.md` y continúa
+desde el estado documentado, no desde suposiciones.
+
+## Dónde vive la memoria
+
+| Pregunta | Archivo |
+|---|---|
+| ¿Qué es el proyecto y cómo se testea? | `harness/project-profile.md` |
+| ¿Qué reglas rigen? | `harness/constitution.md` |
+| ¿Qué hay hecho y qué falta? | `harness/feature-list.json` + `harness/progress/` |
+| ¿Cómo se hizo la feature X? | `harness/specs/NNN-x/` (spec + log + review) |
+| ¿Por qué se decidió Y? | `harness/decisions/ADR-*.md` |
+| ¿Dónde quedó la última sesión? | `harness/state/` |
+
+El detalle completo está en `harness/README.md`.
