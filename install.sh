@@ -9,11 +9,16 @@
 # Requiere: bash, tar. Para --repo además: curl.
 set -euo pipefail
 
+# Repo por defecto: permite `curl ... | bash` sin argumentos (estilo Spec Kit).
+# Se puede sobrescribir con --repo/--ref o --local.
+DEFAULT_REPO="TU-USUARIO/TU-REPO"
+DEFAULT_REF="main"
+
 TARGET_DIR="$(pwd)"
 MODE="install"
 SOURCE_LOCAL=""
 SOURCE_REPO=""
-SOURCE_REF="main"
+SOURCE_REF=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -37,6 +42,15 @@ WORKDIR=""
 cleanup() { [ -n "$WORKDIR" ] && rm -rf "$WORKDIR"; }
 trap cleanup EXIT
 
+if [ -z "$SOURCE_LOCAL" ] && [ -z "$SOURCE_REPO" ]; then
+  SOURCE_REPO="$DEFAULT_REPO"
+  [ -z "$SOURCE_REF" ] && SOURCE_REF="$DEFAULT_REF"
+  case "$SOURCE_REPO" in
+    TU-USUARIO/*) warn "Usando el repo por defecto de ejemplo ($SOURCE_REPO). Pasa --repo <usuario/repo> o --local <ruta>." ;;
+  esac
+fi
+[ -z "$SOURCE_REF" ] && SOURCE_REF="$DEFAULT_REF"
+
 if [ -n "$SOURCE_LOCAL" ]; then
   SRC="$SOURCE_LOCAL"
   [ -d "$SRC/harness" ] || fail "No se encontró harness/ en $SRC"
@@ -45,7 +59,7 @@ elif [ -n "$SOURCE_REPO" ]; then
   WORKDIR="$(mktemp -d)"
   URL="https://codeload.github.com/${SOURCE_REPO}/tar.gz/refs/heads/${SOURCE_REF}"
   info "Descargando $URL"
-  curl -fsSL "$URL" -o "$WORKDIR/src.tar.gz" || fail "No se pudo descargar $URL"
+  curl -fsSL "$URL" -o "$WORKDIR/src.tar.gz" || fail "No se pudo descargar $URL (¿existe el repo/rama?)"
   tar -xzf "$WORKDIR/src.tar.gz" -C "$WORKDIR"
   SRC="$(find "$WORKDIR" -mindepth 1 -maxdepth 1 -type d | head -1)"
   [ -d "$SRC/harness" ] || fail "El tarball descargado no contiene harness/"

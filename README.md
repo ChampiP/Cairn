@@ -1,9 +1,23 @@
-# Harness SDD — gobernanza y memoria para proyectos con agentes de IA
+# 🪨 Cairn
 
-Plantilla de **Spec Driven Development multi-agente y multi-herramienta**.
-Instálala en cualquier proyecto (nuevo o existente, Python, Node u otro
-stack) para que los agentes de IA trabajen con disciplina, memoria en
-disco, aprobación humana y código simple.
+**El harness de Spec Driven Development que recuerda.**
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Claude Code](https://img.shields.io/badge/Claude_Code-compatible-6b4fbb)
+![OpenCode](https://img.shields.io/badge/OpenCode-compatible-2b7a78)
+![Codex](https://img.shields.io/badge/Codex-compatible-1a1a1a)
+
+Un *cairn* es el montículo de piedras que un viajero deja en el sendero
+para que el siguiente sepa por dónde ir. Eso es lo que este harness hace
+por tus agentes de IA: cada decisión, cada spec, cada revisión queda en
+disco como una piedra en el camino — para que abras el proyecto en
+Claude Code, OpenCode o Codex, hoy o en tres meses, y el agente sepa
+exactamente qué es el proyecto, qué reglas sigue, qué está hecho, qué
+falta y **por qué** se hizo así. Sin depender del historial del chat.
+
+Gobierna a los agentes con **Spec Driven Development multi-agente**:
+requirements (EARS) → design → tasks → aprobación humana → implementación
+→ revisión estricta, con memoria persistente en `harness/`.
 
 Combina lo mejor de tres enfoques:
 
@@ -19,51 +33,64 @@ Más una filosofía propia de **código "perezoso"**: reutilizar antes de
 escribir, la solución más pequeña que pasa los tests, y un reviewer que
 rechaza la complejidad innecesaria.
 
-## Instalación en un proyecto
+## Instalación
 
-Un solo comando, sin copiar y pegar carpetas. El instalador distingue
-**motor** (agents, workflows, templates, scripts, adaptadores — se
-actualiza) de **datos del proyecto** (profile, feature-list, specs,
-decisions, state — nunca se pisan).
+Un solo comando. Sin copiar y pegar carpetas.
 
-**Linux / macOS / Windows con Git Bash:**
+**macOS / Linux (cualquier distro):**
 
 ```bash
-# Desde una copia local del harness (útil mientras no esté en GitHub)
-bash install.sh --local /ruta/a/harness-sdd
-
-# Desde GitHub, sin clonar
-bash install.sh --repo tu-usuario/harness-sdd --ref main
+curl -fsSL https://raw.githubusercontent.com/TU-USUARIO/TU-REPO/main/install.sh | bash
 ```
 
-**Windows con PowerShell (sin Git Bash):**
+**Windows (PowerShell):**
 
 ```powershell
-.\install.ps1 -Local C:\ruta\a\harness-sdd
-.\install.ps1 -Repo tu-usuario/harness-sdd -Ref main
+irm https://raw.githubusercontent.com/TU-USUARIO/TU-REPO/main/install.ps1 | iex
 ```
 
-Ambos instaladores:
+**Windows con Git Bash / WSL** también puede usar el comando de arriba de
+macOS/Linux.
 
-- Copian `harness/` (menos los datos), `CLAUDE.md`, `AGENTS.md`, `.claude/`,
+Ambos requieren **git** disponible en el sistema (para que las
+herramientas de IA usen `git diff`/`git log` como parte del flujo) y, para
+descargar por HTTPS, `curl` (Unix) o `Invoke-WebRequest`, ya incluido en
+Windows.
+
+> Los comandos de arriba instalan desde el repo por defecto. Para instalar
+> desde otra rama, un fork, o una copia local:
+> ```bash
+> bash install.sh --repo usuario/repo --ref main
+> bash install.sh --local /ruta/a/cairn
+> ```
+> ```powershell
+> .\install.ps1 -Repo usuario/repo -Ref main
+> .\install.ps1 -Local C:\ruta\a\cairn
+> ```
+
+El instalador distingue **motor** (agents, workflows, templates, scripts,
+adaptadores — se actualiza) de **datos del proyecto** (profile,
+feature-list, specs, decisions, state — nunca se pisan):
+
+- Copia `harness/` (menos los datos), `CLAUDE.md`, `AGENTS.md`, `.claude/`,
   `.opencode/`, `.codex/` al proyecto destino.
-- Si el proyecto ya tiene un `CLAUDE.md`/`AGENTS.md` propio (que no es del
-  harness), **no lo pisan**: guardan la propuesta como
+- Si el proyecto ya tiene un `CLAUDE.md`/`AGENTS.md` propio (que no es de
+  Cairn), **no lo pisa**: guarda la propuesta como
   `CLAUDE.md.harness-suggested` para fusionar a mano.
-- Crean `project-profile.md`, `feature-list.json`, `specs/`, `decisions/`,
+- Crea `project-profile.md`, `feature-list.json`, `specs/`, `decisions/`,
   `state/` solo si no existen ya.
-- Escriben `harness/VERSION` con el origen y la fecha instalados.
+- Escribe `harness/VERSION` con el origen y la fecha instalados.
 
 Para traer mejoras del harness a un proyecto ya instalado, sin tocar su
 historial ni su estado (`--update` solo toca el motor):
 
 ```bash
-bash install.sh --update --repo tu-usuario/harness-sdd
+curl -fsSL https://raw.githubusercontent.com/TU-USUARIO/TU-REPO/main/install.sh | bash -s -- --update
 ```
 
 > Nota: los scripts internos (`harness/scripts/harness-*.sh`) son bash y
-> requieren Git Bash o WSL en Windows — igual que el propio `install.sh`.
-> `install.ps1` existe para poder *instalar* sin depender de eso primero.
+> requieren Git Bash o WSL en Windows. `install.ps1` existe para poder
+> *instalar* Cairn sin depender de eso primero.
 
 Después, en tu herramienta: **`/sdd-adopt`** (o pide "adopta el harness en
 este proyecto"). El rol `intake` inspecciona el repo y genera
@@ -116,3 +143,7 @@ desde el estado documentado, no desde suposiciones.
 | ¿Dónde quedó la última sesión? | `harness/state/` |
 
 El detalle completo está en `harness/README.md`.
+
+## Licencia
+
+[MIT](LICENSE) — usa, modifica y distribuye libremente.

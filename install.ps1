@@ -6,16 +6,30 @@
 #   .\install.ps1 -Repo usuario/harness-sdd [-Ref main]
 #   .\install.ps1 -Update [-Local ... | -Repo ...]
 
+# Repo por defecto: permite `irm .../install.ps1 | iex` sin argumentos
+# (estilo Spec Kit). Se puede sobrescribir con -Repo/-Ref o -Local.
 param(
   [string]$Local = "",
   [string]$Repo = "",
-  [string]$Ref = "main",
+  [string]$Ref = "",
   [string]$Dir = (Get-Location).Path,
   [switch]$Update
 )
 
+$DefaultRepo = "TU-USUARIO/TU-REPO"
+$DefaultRef = "main"
+
 $ErrorActionPreference = "Stop"
 $Mode = if ($Update) { "update" } else { "install" }
+
+if ($Local -eq "" -and $Repo -eq "") {
+  $Repo = $DefaultRepo
+  if ($Ref -eq "") { $Ref = $DefaultRef }
+  if ($Repo -like "TU-USUARIO/*") {
+    Write-Host "[WARN]  Usando el repo por defecto de ejemplo ($Repo). Pasa -Repo <usuario/repo> o -Local <ruta>." -ForegroundColor Yellow
+  }
+}
+if ($Ref -eq "") { $Ref = $DefaultRef }
 
 function Ok($msg)   { Write-Host "[OK]    $msg" -ForegroundColor Green }
 function Info($msg) { Write-Host "         $msg" }
