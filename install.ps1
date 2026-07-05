@@ -16,7 +16,7 @@ param(
   [switch]$Update
 )
 
-$DefaultRepo = "TU-USUARIO/TU-REPO"
+$DefaultRepo = "ChampiP/Cairn"
 $DefaultRef = "main"
 
 $ErrorActionPreference = "Stop"
@@ -25,9 +25,6 @@ $Mode = if ($Update) { "update" } else { "install" }
 if ($Local -eq "" -and $Repo -eq "") {
   $Repo = $DefaultRepo
   if ($Ref -eq "") { $Ref = $DefaultRef }
-  if ($Repo -like "TU-USUARIO/*") {
-    Write-Host "[WARN]  Usando el repo por defecto de ejemplo ($Repo). Pasa -Repo <usuario/repo> o -Local <ruta>." -ForegroundColor Yellow
-  }
 }
 if ($Ref -eq "") { $Ref = $DefaultRef }
 

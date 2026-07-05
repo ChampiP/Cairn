@@ -11,7 +11,7 @@ set -euo pipefail
 
 # Repo por defecto: permite `curl ... | bash` sin argumentos (estilo Spec Kit).
 # Se puede sobrescribir con --repo/--ref o --local.
-DEFAULT_REPO="TU-USUARIO/TU-REPO"
+DEFAULT_REPO="ChampiP/Cairn"
 DEFAULT_REF="main"
 
 TARGET_DIR="$(pwd)"
@@ -45,9 +45,6 @@ trap cleanup EXIT
 if [ -z "$SOURCE_LOCAL" ] && [ -z "$SOURCE_REPO" ]; then
   SOURCE_REPO="$DEFAULT_REPO"
   [ -z "$SOURCE_REF" ] && SOURCE_REF="$DEFAULT_REF"
-  case "$SOURCE_REPO" in
-    TU-USUARIO/*) warn "Usando el repo por defecto de ejemplo ($SOURCE_REPO). Pasa --repo <usuario/repo> o --local <ruta>." ;;
-  esac
 fi
 [ -z "$SOURCE_REF" ] && SOURCE_REF="$DEFAULT_REF"
 

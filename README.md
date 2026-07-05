@@ -40,13 +40,13 @@ Un solo comando. Sin copiar y pegar carpetas.
 **macOS / Linux (cualquier distro):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/TU-USUARIO/TU-REPO/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ChampiP/Cairn/main/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-irm https://raw.githubusercontent.com/TU-USUARIO/TU-REPO/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/ChampiP/Cairn/main/install.ps1 | iex
 ```
 
 **Windows con Git Bash / WSL** también puede usar el comando de arriba de
@@ -85,7 +85,7 @@ Para traer mejoras del harness a un proyecto ya instalado, sin tocar su
 historial ni su estado (`--update` solo toca el motor):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/TU-USUARIO/TU-REPO/main/install.sh | bash -s -- --update
+curl -fsSL https://raw.githubusercontent.com/ChampiP/Cairn/main/install.sh | bash -s -- --update
 ```
 
 > Nota: los scripts internos (`harness/scripts/harness-*.sh`) son bash y
