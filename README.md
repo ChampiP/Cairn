@@ -35,38 +35,54 @@ rechaza la complejidad innecesaria.
 
 ## Instalación
 
-Un solo comando. Sin copiar y pegar carpetas.
-
-**macOS / Linux (cualquier distro):**
+Un solo comando, sin copiar y pegar carpetas:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ChampiP/Cairn/main/install.sh | bash
 ```
 
-**Windows (PowerShell):**
+Requiere **bash**, **git**, **curl** y **tar** — el set estándar en
+Linux/macOS y en cualquier Windows con **Git para Windows** instalado (trae
+Git Bash; también sirve WSL). Git ya es un prerequisito del harness en sí
+mismo — los agentes lo usan para `git diff`/`git log` — así que no añade
+una dependencia nueva.
 
-```powershell
-irm https://raw.githubusercontent.com/ChampiP/Cairn/main/install.ps1 | iex
+```
+  ____      _
+ / ___|__ _(_)_ __ _ __
+| |   / _` | | '__| '_ \
+| |__| (_| | | |  | | | |
+ \____\__,_|_|_|  |_| |_|
+
+  El harness SDD que recuerda
+
+→ Verificando prerequisitos
+  ✓ bash 5.2.37
+  ✓ git 2.53.0 — lo usan los agentes para git diff/log
+→ Descargando ChampiP/Cairn@main
+  ✓ Descarga completa
+→ Instalando motor (agentes, workflows, templates, scripts, adaptadores)
+  ✓ 10 rutas de motor sincronizadas
+  ✓ AGENTS.md creado
+→ Inicializando datos del proyecto (solo lo que falte)
+  ✓ 8 archivos de datos inicializados
+→ Verificando estructura
+  ✓ Estructura consistente
+
+✓ Cairn instalado (install)
+
+Siguiente paso:
+  Abre este proyecto con Claude Code, OpenCode o Codex y ejecuta:
+
+  /sdd-adopt   — genera harness/project-profile.md (primera tarea, obligatoria)
 ```
 
-**Windows con Git Bash / WSL** también puede usar el comando de arriba de
-macOS/Linux.
+Para instalar desde otra rama, un fork, o una copia local en disco:
 
-Ambos requieren **git** disponible en el sistema (para que las
-herramientas de IA usen `git diff`/`git log` como parte del flujo) y, para
-descargar por HTTPS, `curl` (Unix) o `Invoke-WebRequest`, ya incluido en
-Windows.
-
-> Los comandos de arriba instalan desde el repo por defecto. Para instalar
-> desde otra rama, un fork, o una copia local:
-> ```bash
-> bash install.sh --repo usuario/repo --ref main
-> bash install.sh --local /ruta/a/cairn
-> ```
-> ```powershell
-> .\install.ps1 -Repo usuario/repo -Ref main
-> .\install.ps1 -Local C:\ruta\a\cairn
-> ```
+```bash
+bash install.sh --repo usuario/repo --ref main
+bash install.sh --local /ruta/a/cairn
+```
 
 El instalador distingue **motor** (agents, workflows, templates, scripts,
 adaptadores — se actualiza) de **datos del proyecto** (profile,
@@ -87,10 +103,6 @@ historial ni su estado (`--update` solo toca el motor):
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ChampiP/Cairn/main/install.sh | bash -s -- --update
 ```
-
-> Nota: los scripts internos (`harness/scripts/harness-*.sh`) son bash y
-> requieren Git Bash o WSL en Windows. `install.ps1` existe para poder
-> *instalar* Cairn sin depender de eso primero.
 
 Después, en tu herramienta: **`/sdd-adopt`** (o pide "adopta el harness en
 este proyecto"). El rol `intake` inspecciona el repo y genera
