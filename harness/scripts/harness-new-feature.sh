@@ -35,12 +35,13 @@ copy_tpl() { # $1=template  $2=destino
 
 copy_tpl tasks.template.md tasks.md
 if [ "$LITE" != "--lite" ]; then
-  copy_tpl requirements.template.md requirements.md
-  copy_tpl design.template.md design.md
+  copy_tpl spec.template.md spec.md
+  copy_tpl plan.template.md plan.md
 fi
 
 echo "[OK] Creado $DIR"
 ls -1 "$DIR" | sed 's/^/       /'
 echo ""
 echo "Siguiente paso: añade la feature a harness/feature-list.json con"
-echo "status \"pending\" y spec \"$([ "$LITE" = "--lite" ] && echo lite || echo full)\", y lanza el spec_author."
+echo "status \"pending\" y spec \"$([ "$LITE" = "--lite" ] && echo lite || echo full)\"."
+echo "El leader lanzará el spec_author y después el planner en cadena."

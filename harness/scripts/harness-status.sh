@@ -23,7 +23,7 @@ if not feats:
 else:
     print(f"Features ({len(feats)}):")
     for f in feats:
-        marker = "→" if f.get("status") in ("clarifying","spec_ready","approved","in_progress","under_review") else " "
+        marker = "→" if f.get("status") in ("spec_ready","in_progress","under_review") else " "
         print(f"  {marker} #{f.get('id')} [{f.get('status','?'):12}] {f.get('name','?')} ({f.get('spec','full')})")
     done = sum(1 for f in feats if f.get("status") == "done")
     print(f"Completadas: {done}/{len(feats)}")
@@ -47,5 +47,5 @@ echo "══ Sesión actual (state/current.md) ═══════════
 grep -E '^\- \*\*' "$HARNESS_DIR/state/current.md" 2>/dev/null || echo "(sin datos)"
 
 echo ""
-echo "══ Último handoff ═══════════════════════════════════"
-sed -n '/## Último handoff/,$p' "$HARNESS_DIR/state/handoff.md" 2>/dev/null | grep -E '^\- \*\*' || echo "(sin datos)"
+echo "══ Última sesión (state/history.md) ═════════════════"
+sed -n '/## /,$p' "$HARNESS_DIR/state/history.md" 2>/dev/null | grep -E '^(##|- \*\*)' | tail -n 10 || echo "(sin entradas)"

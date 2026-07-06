@@ -10,14 +10,30 @@
     "aprobacion_humana_obligatoria": true,
     "estados_validos": [
       "pending",
-      "clarifying",
       "spec_ready",
-      "approved",
       "in_progress",
       "under_review",
       "done",
       "blocked"
     ],
+    "transiciones_validas": [
+      ["pending", "spec_ready"],
+      ["pending", "blocked"],
+      ["spec_ready", "in_progress"],
+      ["spec_ready", "pending"],
+      ["spec_ready", "blocked"],
+      ["in_progress", "under_review"],
+      ["in_progress", "blocked"],
+      ["under_review", "done"],
+      ["under_review", "in_progress"],
+      ["under_review", "blocked"]
+    ],
+    "estados_bloque_humano": ["spec_ready"],
+    "solo_humano_puede_cruzar": [
+      ["spec_ready", "in_progress"]
+    ],
+    "especificacion": "Una feature en `spec_ready` tiene spec.md + plan.md + tasks.md completos. El humano los aprueba juntos. Si pide cambios, vuelve a `pending` (el leader re-lanza al spec_author o planner).",
+    "fases_internas_no_en_json": "Microfases como `clarifying` o el tránsito `spec_author → planner → planner` se trackean en `harness/state/current.md`, NO como estados en feature-list.json. Solo 5 estados puros + `blocked`.",
     "spec_validos": ["full", "lite"]
   },
   "features": []

@@ -39,7 +39,7 @@ except Exception as e:
 
 valid = set(data.get("rules", {}).get("estados_validos", []))
 feats = data.get("features", [])
-active = [f for f in feats if f.get("status") in ("in_progress", "under_review", "approved")]
+active = [f for f in feats if f.get("status") in ("in_progress", "under_review")]
 if len(active) > 1:
     fail(f"Hay {len(active)} features activas (máximo 1): " + ", ".join(f.get("name","?") for f in active))
 
@@ -59,17 +59,15 @@ for f in feats:
         fail(f"feature #{fid} ({name}): spec inválido '{f.get('spec')}'")
     # Features que ya dejaron pending necesitan carpeta de spec
     # (excepto inventario retroactivo: done+lite sin carpeta se tolera)
-    needs = {"clarifying", "spec_ready", "approved", "in_progress", "under_review"}
+    needs = {"spec_ready", "in_progress", "under_review"}
     if st in needs or (st == "done" and f.get("spec", "full") == "full"):
         d = spec_folder(name)
         if not d:
             fail(f"feature #{fid} ({name}) en '{st}' sin carpeta en harness/specs/")
             continue
-        required = ["tasks.md"] if f.get("spec") == "lite" else ["requirements.md", "design.md", "tasks.md"]
+        required = ["tasks.md"] if f.get("spec") == "lite" else ["spec.md", "plan.md", "tasks.md"]
         if st in ("under_review", "done"):
             required.append("implementation-log.md")
-        if st == "done":
-            required.append("review.md")
         for r in required:
             if not os.path.isfile(os.path.join(specs_dir, d, r)):
                 fail(f"feature #{fid} ({name}) en '{st}' sin specs/{d}/{r}")

@@ -89,29 +89,29 @@ fi
 echo ""
 
 # ── 3. Rutas del MOTOR (se copian siempre / se sobrescriben en --update) ──
+# NOTA: harness/constitution.md NO está aquí — es DATOS (se instala desde
+# templates/constitution.template.md si no existe). Lo mismo con
+# harness/decisions/ (carpeta) — los ADRs del proyecto son del usuario.
 ENGINE_PATHS=(
   "harness/README.md"
-  "harness/constitution.md"
   "harness/agents"
-  "harness/workflows"
   "harness/templates"
   "harness/scripts"
   ".claude/agents"
-  ".claude/skills"
   ".opencode"
   ".codex"
+  "CLAUDE.md"
+  "AGENTS.md"
 )
 
 # ── 4. Rutas de DATOS (solo se crean si faltan; NUNCA se pisan) ──
+# Estas son plantillas de memoria del proyecto: si el usuario ya las
+# rellenó o firmó, una --update no las destruye.
 DATA_PATHS=(
   "harness/project-profile.md"
   "harness/feature-list.json"
   "harness/state/current.md"
-  "harness/state/handoff.md"
-  "harness/progress/project-status.md"
-  "harness/progress/history.md"
-  "harness/decisions"
-  "harness/specs"
+  "harness/state/history.md"
 )
 
 ROOT_WRAPPERS=("CLAUDE.md" "AGENTS.md")
@@ -128,7 +128,7 @@ copy_path() {
   cp -r "$from" "$to"
 }
 
-step "Instalando motor (agentes, workflows, templates, scripts, adaptadores)"
+step "Instalando motor (agentes, templates, scripts, adaptadores)"
 for p in "${ENGINE_PATHS[@]}"; do copy_path "$p"; ENGINE_COUNT=$((ENGINE_COUNT + 1)); done
 ok "$ENGINE_COUNT rutas de motor sincronizadas"
 
@@ -156,8 +156,45 @@ if [ "$MODE" = "install" ]; then
     fi
   done
   ok "$DATA_COUNT archivos de datos inicializados"
+
+  # ── 5. Semillas especiales (constitution + ADR-0000) ──
+  step "Inicializando constitución y ADR-0000 semilla (si no existen)"
+
+  # constitution.md — solo se crea si NO existe, copiando la plantilla
+  CONSTIT_TARGET="$TARGET_DIR/harness/constitution.md"
+  if [ ! -f "$CONSTIT_TARGET" ]; then
+    mkdir -p "$(dirname "$CONSTIT_TARGET")"
+    cp "$SRC/harness/templates/constitution.template.md" "$CONSTIT_TARGET"
+    ok "harness/constitution.md creado desde template (con placeholders <...>)"
+  else
+    warn "harness/constitution.md ya existe — se conserva (firmar a mano con /sdd-found implícito)"
+  fi
+
+  # decisions/ — carpeta vacía + ADR-0000 semilla genérica (no el de Cairn)
+  DECISIONS_DIR="$TARGET_DIR/harness/decisions"
+  mkdir -p "$DECISIONS_DIR"
+  ADR0_TARGET="$DECISIONS_DIR/ADR-0000-adopcion-del-harness.md"
+  if [ ! -f "$ADR0_TARGET" ]; then
+    cp "$SRC/harness/templates/adr-0000-adopcion.template.md" "$ADR0_TARGET"
+    ok "decisions/ADR-0000-adopcion-del-harness.md creado en estado 'propuesto'"
+  else
+    warn "$ADR0_TARGET ya existe — se conserva"
+  fi
+
+  # specs/ y calibration/ — carpetas vacías
+  mkdir -p "$TARGET_DIR/harness/specs"
+  ok "harness/specs/ creada (vacía)"
+  mkdir -p "$TARGET_DIR/harness/calibration"
+  ok "harness/calibration/ creada (vacía — el leader la rellenará con puerta humana)"
+
+  # .gitkeep para que las carpetas vacías sobrevivan en git
+  : > "$TARGET_DIR/harness/specs/.gitkeep"
+  : > "$TARGET_DIR/harness/decisions/.gitkeep"
+  : > "$TARGET_DIR/harness/calibration/.gitkeep"
 else
-  step "Modo --update: sin tocar project-profile.md, feature-list.json, specs/, decisions/, state/, progress/"
+  step "Modo --update: sin tocar constitution.md, decisions/, specs/, calibration/, project-profile.md, feature-list.json, state/"
+  # En --update solo se asegura de que las carpetas existan (sin .gitkeep agresivo)
+  mkdir -p "$TARGET_DIR/harness/specs" "$TARGET_DIR/harness/decisions" "$TARGET_DIR/harness/calibration"
 fi
 echo ""
 
@@ -178,7 +215,9 @@ fi
 echo ""
 printf "${GREEN}${BOLD}✓ Cairn instalado (%s)${NC}\n\n" "$MODE"
 printf "${BOLD}Siguiente paso:${NC}\n"
-printf "  Abre este proyecto con Claude Code, OpenCode o Codex y ejecuta:\n\n"
-printf "  ${CYAN}/sdd-adopt${NC}   — genera harness/project-profile.md (primera tarea, obligatoria)\n\n"
-printf "Comandos disponibles una vez adoptado: ${DIM}/sdd-feature · /sdd-implement · /sdd-review · /sdd-status · /sdd-handoff${NC}\n"
+printf "  Abre este proyecto con tu agente (Claude Code, OpenCode o Codex)\n"
+printf "  y dile en lenguaje natural:\n\n"
+printf "    ${CYAN}«redacta la constitución del proyecto»${NC}\n\n"
+printf "  ${DIM}El leader (forzado por AGENTS.md/CLAUDE.md) lanzará el founder y fluirá todo.${NC}\n"
+printf "  ${DIM}Sin comandos / — el agente sabe el flujo desde el prompt base.${NC}\n"
 printf "Documentación completa: ${DIM}harness/README.md${NC}\n"

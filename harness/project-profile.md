@@ -1,8 +1,9 @@
 # Perfil del proyecto
 
-> ⚠️ PLANTILLA SIN RELLENAR. Este archivo lo completa el rol `intake`
-> (ver `workflows/adopt.md`) como PRIMERA tarea al instalar el harness.
-> Mientras tenga placeholders `<...>`, ningún agente debe implementar código.
+> ⚠️ PLANTILLA SIN RELLENAR. Este archivo lo completa el rol `founder`
+> durante la fundación del proyecto (ver `harness/agents/founder.md`),
+> junto con la constitución. Mientras tenga placeholders `<...>`, ningún
+> agente debe implementar código.
 
 ## Identidad
 
